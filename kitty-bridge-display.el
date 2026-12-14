@@ -22,6 +22,15 @@
   "Show compositions from Prettify Symbols mode in Kitty."
   :type 'boolean :group 'kitty-bridge)
 
+(defcustom kitty-bridge-hide-frame-label nil
+  "Hide the mode line frame identifier on managed Kitty frames."
+  :type 'boolean :group 'kitty-bridge)
+
+(defun kitty-bridge-display--frame-label (original)
+  (if (and kitty-bridge-hide-frame-label (kitty-bridge--active-p 'display))
+      ""
+    (funcall original)))
+
 (defun kitty-bridge-display--prettify (alist)
   "Give a composed symbol from ALIST a text fallback on Kitty."
   (let ((start (match-beginning 0))
@@ -59,6 +68,8 @@
     (send-string-to-terminal
      (format "\e]12;rgb:%04x/%04x/%04x\e\\" (car rgb) (cadr rgb) (caddr rgb))
      (frame-terminal frame)))
+  (when (and kitty-bridge-hide-frame-label (fboundp 'mode-line-frame-control))
+    (advice-add 'mode-line-frame-control :around #'kitty-bridge-display--frame-label))
   (when (and kitty-bridge-prettify-symbols (not (kitty-bridge--other-frame-p 'display frame)))
     (advice-add 'prettify-symbols--compose-symbol :after #'kitty-bridge-display--prettify)
     (kitty-bridge-display--refontify)))
@@ -70,6 +81,7 @@
   (unless (kitty-bridge--other-frame-p 'display frame (frame-terminal frame))
     (send-string-to-terminal "\e]110\e\\\e]111\e\\\e]112\e\\" (frame-terminal frame)))
   (unless (kitty-bridge--other-frame-p 'display frame)
+    (advice-remove 'mode-line-frame-control #'kitty-bridge-display--frame-label)
     (when (advice-member-p #'kitty-bridge-display--prettify 'prettify-symbols--compose-symbol)
       (advice-remove 'prettify-symbols--compose-symbol #'kitty-bridge-display--prettify)
       (kitty-bridge-display--refontify))))

@@ -63,6 +63,7 @@ dependency leaves the affected module inactive and logs a message.
 ```emacs-lisp
 (setq kitty-bridge-modules '(keyboard display clipboard)
       kitty-bridge-setup-delay 0.5
+      kitty-bridge-hide-frame-label t
       kitty-bridge-cursor-color "#ff00ff")
 ```
 

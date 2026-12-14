@@ -54,6 +54,15 @@
             (should-not (memq 'kitty-bridge--schedule after-make-frame-functions)))
         (kitty-bridge-mode -1)))))
 
+(ert-deftest kitty-bridge-frame-label-is-local ()
+  (let ((kitty-bridge-hide-frame-label t)
+        (original (lambda () "original")))
+    (should (equal "original" (kitty-bridge-display--frame-label original)))
+    (cl-letf (((symbol-function 'kitty-bridge--active-p) (lambda (module) (eq module 'display))))
+      (should (equal "" (kitty-bridge-display--frame-label original)))
+      (let ((kitty-bridge-hide-frame-label nil))
+        (should (equal "original" (kitty-bridge-display--frame-label original)))))))
+
 (ert-deftest kitty-bridge-modifier-events ()
   (should (equal (kitty-bridge-keyboard--translate [Control_L Shift_R C-Alt_R ?x left]) [?x left])))
 
